@@ -1,0 +1,240 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Be My Valentine</title>
+  <style>
+    body {
+      margin: 0;
+      font-family: 'Segoe UI', sans-serif;
+      background: #343131;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      height: 100vh;
+    }
+
+    .page {
+      display: none;
+      text-align: center;
+      background: #FFF4EA;
+      padding: 40px;
+      border-radius: 20px;
+      box-shadow: 0 10px 30px rgba(0,0,0,0.25);
+      max-width: 420px;
+      width: 90%;
+    }
+
+    .page.active { display: block; }
+
+    h1 { color: #A82323; }
+
+    button {
+      padding: 12px 25px;
+      font-size: 16px;
+      border: none;
+      border-radius: 30px;
+      cursor: pointer;
+      margin: 10px;
+      transition: transform 0.2s, background 0.2s;
+    }
+
+    .yes { background: #A82323; color: #FFF4EA; }
+    .no { background: #343131; color: #FFF4EA; }
+
+    button:hover { transform: scale(1.05); }
+
+    /* Modal */
+    .modal {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(0,0,0,0.6);
+      align-items: center;
+      justify-content: center;
+      z-index: 1000;
+    }
+
+    .modal-content {
+      background: #FFF4EA;
+      padding: 30px;
+      border-radius: 18px;
+      text-align: center;
+      max-width: 95vw;
+      box-shadow: 0 15px 40px rgba(0,0,0,0.35);
+    }
+
+    /* Envelope */
+    .envelope {
+      width: 260px;
+      height: 180px;
+      background: #A82323;
+      margin: 20px auto;
+      border-radius: 12px;
+      position: relative;
+      cursor: pointer;
+      box-shadow: 0 10px 25px rgba(0,0,0,0.3);
+    }
+
+    .envelope::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background: #343131;
+      clip-path: polygon(0 0, 50% 55%, 100% 0, 100% 100%, 0 100%);
+      opacity: 0.25;
+    }
+
+    /* Image Viewer */
+    .image-viewer {
+      position: relative;
+      width: 900px;
+      height: 600px;
+      background: #343131;
+      border-radius: 20px;
+      overflow: hidden;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 12px 40px rgba(0,0,0,0.4);
+    }
+
+    .image-viewer img {
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+      display: none;
+      background: #FFF4EA;
+    }
+
+    .image-viewer img.active { display: block; }
+
+    .nav {
+      position: absolute;
+      top: 50%;
+      transform: translateY(-50%);
+      background: rgba(168, 35, 35, 0.9);
+      color: #FFF4EA;
+      border: none;
+      font-size: 24px;
+      padding: 14px 18px;
+      border-radius: 50%;
+      cursor: pointer;
+    }
+
+    .prev { left: 20px; }
+    .next { right: 20px; }
+
+    @media (max-width: 1000px) {
+      .image-viewer {
+        width: 95vw;
+        height: 70vh;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- PAGE 1 -->
+  <div class="page active" id="page1">
+    <h1>Will you be my Valentine? 💘</h1>
+    <button class="yes" onclick="goToPage2()">Yes</button>
+    <button class="no" onclick="openNoModal()">No</button>
+  </div>
+
+  <!-- NO MODAL -->
+  <div class="modal" id="noModal">
+    <div class="modal-content">
+      <h2>Error </h2>
+      <p>What do you mean no bruh</p>
+      <button onclick="closeNoModal()">Go Think again</button>
+    </div>
+  </div>
+
+  <!-- PAGE 2 -->
+  <div class="page" id="page2">
+    <h1>Yehey! </h1>
+    <p>Please open the mail</p>
+    <div class="envelope" onclick="openCard()"></div>
+  </div>
+
+  <!-- CARD MODAL -->
+  <div class="modal" id="cardModal">
+    <div class="modal-content">
+      <div class="image-viewer">
+        <img src="img1.jpg" class="active" alt="image 1">
+        <img src="img2.jpg" alt="image 2">
+        <img src="img3.jpg" alt="image 3">
+        <img src="img4.jpg" alt="image 4">
+        <img src="img5.jpg" alt="image 5">
+     
+
+        <button class="nav prev" onclick="prevImage(event)">❮</button>
+        <button class="nav next" onclick="nextImage(event)">❯</button>
+      </div>
+    </div>
+  </div>
+
+<script>
+  let currentImage = 0;
+
+  function getImages() {
+    return document.querySelectorAll('#cardModal .image-viewer img');
+  }
+
+  function goToPage2() {
+    document.getElementById('page1').classList.remove('active');
+    document.getElementById('page2').classList.add('active');
+  }
+
+  function openNoModal() {
+    document.getElementById('noModal').style.display = 'flex';
+  }
+
+  function closeNoModal() {
+    document.getElementById('noModal').style.display = 'none';
+  }
+
+  function openCard() {
+    currentImage = 0;
+    const images = getImages();
+    images.forEach((img, i) => img.classList.toggle('active', i === 0));
+    document.getElementById('cardModal').style.display = 'flex';
+    updatePrevButton();
+  }
+
+  function showImage(index) {
+    const images = getImages();
+    images.forEach(img => img.classList.remove('active'));
+    if (images[index]) images[index].classList.add('active');
+    updatePrevButton();
+  }
+
+  function updatePrevButton() {
+    const prevBtn = document.querySelector('.prev');
+    if (prevBtn) prevBtn.style.display = currentImage === 0 ? 'none' : 'block';
+  }
+
+  function nextImage(e) {
+    e.stopPropagation();
+    const images = getImages();
+    if (currentImage < images.length - 1) {
+      currentImage++;
+      showImage(currentImage);
+    } else {
+      document.getElementById('cardModal').style.display = 'none';
+      alert('Envelope closed 💌');
+    }
+  }
+
+  function prevImage(e) {
+    e.stopPropagation();
+    if (currentImage > 0) {
+      currentImage--;
+      showImage(currentImage);
+    }
+  }
+</script>
+</body>
+</html>
